@@ -11,9 +11,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system
 main{max-width:1000px;margin:auto;padding:24px 20px calc(112px + env(safe-area-inset-bottom));padding-top:max(24px,env(safe-area-inset-top))}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 header .action{margin-inline-start:auto}
-.brand{display:inline-flex;align-items:center;gap:10px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:700;white-space:nowrap}
 .brand img{display:block;flex:none;border-radius:9px}
-header small{max-width:230px;font-size:12px;letter-spacing:.04em;line-height:1.6}
 h1,h2,h3,p{overflow-wrap:anywhere;text-wrap:pretty}
 h1{font-size:clamp(25px,4vw,36px);line-height:1.3;letter-spacing:-.04em;font-weight:650;margin:26px 0 8px}
 h2{font-size:19px;line-height:1.45;letter-spacing:-.025em;margin:0 0 8px;font-weight:650}
@@ -76,7 +75,7 @@ footer p{margin:12px 0}footer a{display:inline-block;min-height:44px;padding:10p
 .bottom a{flex:1;min-width:0;min-height:48px;text-align:center;text-decoration:none;font-size:16px;font-weight:600;line-height:24px;border-radius:var(--control-radius);padding:12px;background:var(--surface);color:var(--ink);transition:background .16s ease,transform .16s ease}
 .bottom a[aria-current="page"]{background:var(--ink);color:white}
 @media(hover:hover){button:not(:disabled):not([aria-pressed=true]):hover,.action:hover,.bottom a:not([aria-current]):hover{background:#e4ebdf}a:hover{text-decoration-thickness:2px}summary:hover{color:var(--green)}}
-@media(max-width:650px){main{padding-left:16px;padding-right:16px;padding-top:max(16px,env(safe-area-inset-top))}header{padding-bottom:16px;gap:12px}header small{max-width:190px}h1{margin-top:22px}.hero{padding:24px;margin-bottom:16px}.grid{grid-template-columns:minmax(0,1fr);gap:16px}.card{padding:20px}.metric{gap:16px}.metric>div+div{padding-left:16px}}
+@media(max-width:650px){main{padding-left:16px;padding-right:16px;padding-top:max(16px,env(safe-area-inset-top))}header{padding-bottom:16px;gap:12px}h1{margin-top:22px}.hero{padding:24px;margin-bottom:16px}.grid{grid-template-columns:minmax(0,1fr);gap:16px}.card{padding:20px}.metric{gap:16px}.metric>div+div{padding-left:16px}}
 @media(min-width:651px){.chart{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:360px){.card,.hero{padding:18px}.row{gap:8px}.row h2{font-size:17px}.choices{gap:0}.hero-top{font-size:13px}}
 @media(display-mode:standalone){header{padding-top:8px}}
