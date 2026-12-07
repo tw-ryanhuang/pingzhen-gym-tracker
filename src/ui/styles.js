@@ -10,6 +10,9 @@ export const styles = String.raw`
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
 main{max-width:1000px;margin:auto;padding:24px 20px calc(112px + env(safe-area-inset-bottom));padding-top:max(24px,env(safe-area-inset-top))}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+header .action{margin-inline-start:auto}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand img{display:block;flex:none;border-radius:9px}
 header small{max-width:230px;font-size:12px;letter-spacing:.04em;line-height:1.6}
 h1,h2,h3,p{overflow-wrap:anywhere;text-wrap:pretty}
 h1{font-size:clamp(25px,4vw,36px);line-height:1.3;letter-spacing:-.04em;font-weight:650;margin:26px 0 8px}
