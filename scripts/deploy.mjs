@@ -7,6 +7,8 @@ if (!db || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.te
   process.exit(1);
 }
 if (config.name !== 'pingzhen-gym-tracker') throw new Error('Unexpected Worker name');
-const result = spawnSync('npx', ['--no-install', 'wrangler', 'deploy'], { stdio: 'inherit', shell: false });
-if (result.error) console.error(result.error.message);
-process.exit(result.status ?? 1);
+for (const args of [['d1', 'migrations', 'apply', db.database_name, '--remote'], ['deploy']]) {
+  const result = spawnSync('npx', ['--no-install', 'wrangler', ...args], { stdio: 'inherit', shell: false });
+  if (result.error) console.error(result.error.message);
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}

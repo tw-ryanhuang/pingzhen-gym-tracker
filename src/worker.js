@@ -1,3 +1,4 @@
+import {readForecast,runForecast} from './forecast.js';
 import {EFFECTIVE_SAMPLES,displaySample} from './readings.js';
 import {render} from './ui/pages.js';
 import {pwaResponse} from './pwa.js';
@@ -55,7 +56,8 @@ async function collect(env, ms) {
   }
 }
 export default {
-  async scheduled(event,env,ctx) {ctx.waitUntil(collect(env,event.scheduledTime));},
+  async scheduled(event,env,ctx) {ctx.waitUntil(collect(env,event.scheduledTime));
+    ctx.waitUntil(runForecast(env,event.scheduledTime).catch(error => console.error('人潮預測試跑',error.message)));},
   async fetch(req,env) {
     if(req.method!=='GET')return new Response('Method not allowed',{status:405,headers:HEADERS});
     const path=new URL(req.url).pathname;
@@ -76,7 +78,8 @@ export default {
         env.DB.prepare(EFFECTIVE_SAMPLES+' SELECT * FROM effective_samples WHERE local_date=? ORDER BY slot').bind(date(Date.now())),
         env.DB.prepare('SELECT * FROM samples WHERE local_date>=? AND (hour<6 OR hour>=22 OR (hour=6 AND minute<=5)) ORDER BY slot DESC LIMIT 32').bind(date(Date.now()-86400000))
       ]);
-      return new Response(render(recent.results.map(displaySample),stats.results,daily.results,today.results.map(displaySample),(env.CLOSED_DATES||'').split(',').map(s=>s.trim()),observations.results,path==='/overview'?'overview':'today'),{headers:{...HEADERS,'Content-Type':'text/html; charset=utf-8'}});
+      const forecast=path==='/' ? await readForecast(env,Date.now()).catch(() => null) : null;
+      return new Response(render(recent.results.map(displaySample),stats.results,daily.results,today.results.map(displaySample),(env.CLOSED_DATES||'').split(',').map(s=>s.trim()),observations.results,path==='/overview'?'overview':'today',forecast),{headers:{...HEADERS,'Content-Type':'text/html; charset=utf-8'}});
     } catch {return new Response('資料讀取失敗，請確認 D1 綁定名稱為 DB，且 samples 資料表已建立。',{status:503,headers:HEADERS});}
   }
 };

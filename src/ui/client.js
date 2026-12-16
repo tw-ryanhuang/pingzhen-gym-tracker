@@ -46,6 +46,28 @@ $('health-text').textContent=scheduleText+' '+sourceText+' 今日有 '+openingRo
 function detailText(raw,accepted=false){try{const x=JSON.parse(raw);if(x.kind==='zero_recheck')return '首次 0 人；'+fmt(x.retry.at)+' 複查：'+(x.retry.status==='ok'?x.retry.count+' 人':x.retry.error)+(accepted?'（首次 0 人保留，統計採用複查值）':'（原始值保留，未納入統計）');}catch{}return raw||'';}
 for(const r of D.latest.slice(0,20)){const e=document.createElement('div');e.className='log';e.textContent=fmt(r.fetched_at)+' · '+(r.count??'—')+' 人 · '+(r.rechecked?'複查正常':labels[r.status]||r.status)+(r.detail?'：'+detailText(r.detail,r.rechecked):'');$('logs').append(e);}
 if(!D.latest.length)$('logs').textContent='尚無資料';
+if($('near-forecast')&&D.forecast?.current&&!closed){
+ const {current:f,closeness}=D.forecast;
+ const card=$('near-forecast');
+ card.hidden=false;
+ card.className='pick';
+ const title=document.createElement('strong');
+ title.textContent=clock(f.target_minute)+'–'+clock(f.target_minute+30)+' 人潮預測';
+ const estimate=document.createElement('p');
+ estimate.textContent='約 '+Math.round(f.mode==='trial'?f.candidate:f.historical)+' 人 · '+(f.mode==='trial'?'即時修正試跑':f.rolled_back?'已回退至歷史中位數':'歷史中位數');
+ const confidence=document.createElement('small');
+ confidence.textContent=f.confidence===null?(f.candidate===null?'信心值：即時資料不足，這筆使用歷史估計':'信心值：樣本累積中（'+f.confidence_n+' 段可比較）'):'信心值 '+Math.round(f.confidence*100)+'% · 先前 '+f.confidence_n+' 段中，誤差在 ±'+closeness+' 人內的比例';
+ card.append(title,estimate,confidence);
+}
+const review=D.forecast?.review;
+const reviewPanel=$('forecast-review');
+if(reviewPanel&&review?.n){
+  reviewPanel.hidden=false;
+  const summary=document.createElement('summary'),metrics=document.createElement('small');
+  summary.textContent='查看預測復盤';
+  metrics.textContent='近 28 天 '+review.days+' 日、'+review.n+' 段。平均絕對誤差：試跑 '+review.candidate_mae.toFixed(1)+' 人 · 中位數 '+review.historical_mae.toFixed(1)+' 人。平均偏差（估計減實際）：試跑 '+review.candidate_bias.toFixed(1)+' 人 · 中位數 '+review.historical_bias.toFixed(1)+' 人。';
+  reviewPanel.append(summary,metrics);
+}
 const pairMap=new Map(priorHistory.map(r=>[r.local_date+'-'+r.bucket,r]));
 function hourStats(b){const values=[];for(const r of priorHistory){if(r.weekday!==weekday||r.bucket!==b)continue;const next=pairMap.get(r.local_date+'-'+(b+1));if(next)values.push((r.mean+next.mean)/2);}return values.length>=3?summary(values):null;}
 const earliest=Math.max(12,Math.ceil(minute/30));
