@@ -76,7 +76,30 @@ function recommendations(){const out=$('recommend');out.replaceChildren();if(clo
 const options=[];for(let b=Number($('after').value);b<=42;b++){const s=hourStats(b);if(s)options.push({b,...s});}options.sort((a,b)=>a.median-b.median||a.b-b.b);
 const picks=[];for(const p of options){if(picks.every(x=>Math.abs(x.b-p.b)>=2))picks.push(p);if(picks.length===3)break;}
 if(!picks.length){out.className='empty';out.textContent='還在累積資料。相同星期的完整 1 小時至少要有 3 個有效日期，才會提供建議。';return;}out.className='';
-for(const p of picks){const e=document.createElement('div');e.className='pick';const title=document.createElement('strong');title.textContent=clock(p.b*30)+'–'+clock(p.b*30+60);const sub=document.createElement('p');sub.textContent='歷史典型約 '+Math.round(p.median)+' 人 · '+p.n+' 個日期';const foot=document.createElement('small');foot.textContent='中間一半紀錄約 '+Math.round(p.low)+'–'+Math.round(p.high)+' 人'+(p.n<6?' · 初步參考':'');e.append(title,sub,foot);out.append(e);}}
+// Display selected recommendations in time order, grouping only touching intervals.
+const groups=[];
+for(const pick of [...picks].sort((a,b)=>a.b-b.b)){
+ const previous=groups.at(-1);
+ if(previous?.at(-1).b+2===pick.b)previous.push(pick);
+ else groups.push([pick]);
+}
+for(const group of groups){
+ const card=document.createElement('div');
+ card.className='pick';
+ const title=document.createElement('strong');
+ title.textContent=clock(group[0].b*30)+'–'+clock(group.at(-1).b*30+60);
+ card.append(title);
+ for(const p of group){
+  const sub=document.createElement('p');
+  const label=group.length>1?clock(p.b*30)+'–'+clock(p.b*30+60)+' · ':'';
+  sub.textContent=label+'歷史典型約 '+Math.round(p.median)+' 人 · '+p.n+' 個日期';
+  const foot=document.createElement('small');
+  foot.textContent='中間一半紀錄約 '+Math.round(p.low)+'–'+Math.round(p.high)+' 人'+(p.n<6?' · 初步參考':'');
+  card.append(sub,foot);
+ }
+ out.append(card);
+}
+}
 $('after').disabled=closed||earliest>42;$('after').addEventListener('change',recommendations);recommendations();
 // Fixed 06:00–22:00 axis; invalid or missing five-minute slots break the line.
 const points=D.today.filter(r=>r.hour>=6&&r.hour<22).sort((a,b)=>a.slot.localeCompare(b.slot));
