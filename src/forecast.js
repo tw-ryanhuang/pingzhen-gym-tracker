@@ -44,7 +44,9 @@ async function grade(db, issue, today) {
     .bind(localDate(issue - 3 * day), today, issue - 3 * day, issue - 70 * minute).run();
 }
 
-export async function runForecast(env, issue, now = Date.now()) {
+export async function runForecast(env, scheduledTime, now = Date.now()) {
+  const cronSlot = 5 * minute;
+  const issue = Math.floor(scheduledTime / cronSlot) * cronSlot;
   // Keep one immutable issue per half-hour; delayed invocations do not reconstruct a live forecast.
   if (issue % halfHour !== 0 || now < issue || now - issue > 4 * minute) return;
   const local = localTime(issue), today = localDate(issue);
